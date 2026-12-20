@@ -289,21 +289,27 @@ mod:hook("HudElementWorldMarkers", "_template_by_type", function(func, self, mar
 	return template
 end)
 
-local companion_marker_types = { "nameplate_companion", "nameplate_companion_hub" }
+local refreshed_nameplate_types = {
+	"nameplate",
+	"nameplate_party",
+	"nameplate_party_hud",
+	"nameplate_companion",
+	"nameplate_companion_hub",
+}
 
-local function refresh_companion_markers(self, ui_renderer, t)
+local function refresh_nameplates(self, ui_renderer, t)
 	local markers_by_type = self._markers_by_type
 	if not markers_by_type then
 		return
 	end
-	for n = 1, #companion_marker_types do
-		local markers = markers_by_type[companion_marker_types[n]]
+	for n = 1, #refreshed_nameplate_types do
+		local markers = markers_by_type[refreshed_nameplate_types[n]]
 		if markers then
 			for i = 1, #markers do
 				local marker = markers[i]
 				local template = marker.template
 				local update_function = template and template.update_function
-				if update_function and marker.update then
+				if update_function and marker.update and marker.draw then
 					update_function(self, ui_renderer, marker.widget, marker, template, 0, t)
 				end
 			end
@@ -358,7 +364,7 @@ mod:hook("HudElementWorldMarkers", "update", function(func, self, dt, t, ui_rend
 	local position_due, position_elapsed = pacing_due(position_timer, dt, position_fps)
 	if not position_due then
 		remove_dead_markers(self)
-		refresh_companion_markers(self, ui_renderer, t)
+		refresh_nameplates(self, ui_renderer, t)
 		return HudElementBase.update(self, dt, t, ui_renderer, render_settings, input_service)
 	end
 
